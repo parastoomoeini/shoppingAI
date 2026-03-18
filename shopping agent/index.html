@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Shopping Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left {
+            text-align: center;
+            flex: 1;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .session-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .session-badge.active {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .session-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .clear-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .clear-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background: #f0f0f0;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.assistant pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        .message.assistant code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .tools-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tools-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .tools-toggle .icon {
+            transition: transform 0.3s ease;
+        }
+
+        .tools-toggle.expanded .icon {
+            transform: rotate(180deg);
+        }
+
+        .tools-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease, margin 0.3s ease;
+            margin-top: 0;
+        }
+
+        .tools-panel.expanded {
+            max-height: 300px;
+            margin-top: 10px;
+        }
+
+        .tools-info {
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+
+        .tools-info .tool-count {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .tools-info ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .tools-info li {
+            padding: 8px 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            border-left: 3px solid #667eea;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 12px;
+        }
+
+        .tools-info li:last-child {
+            margin-bottom: 0;
+        }
+
+        .tools-info .tool-name {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tools-info .tool-args {
+            color: #64748b;
+        }
+
+        .input-container {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-container input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-container input:focus {
+            border-color: #667eea;
+        }
+
+        .input-container button {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .input-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .input-container button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-self: flex-start;
+            background: #f0f0f0;
+            padding: 12px 18px;
+            border-radius: 18px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        .welcome-message h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .welcome-message ul {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .welcome-message li {
+            padding: 8px 0;
+            color: #888;
+        }
+
+        .welcome-message li:before {
+            content: "🛒 ";
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>🛍️ AI Shopping Assistant</h1>
+                <p>Find best products, compare prices, and read reviews</p>
+            </div>
+            <div class="header-controls">
+                <div class="session-badge" id="sessionBadge">
+                    <span class="session-dot"></span>
+                    <span id="sessionStatus">New Chat</span>
+                </div>
+                <button class="clear-btn" onclick="clearSession()" id="clearBtn" style="display: none;">
+                    🔄 Clear
+                </button>
+            </div>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="welcome-message">
+                <h2>Hi! I'm your shopping assistant</h2>
+                <p>I can help you with:</p>
+                <ul>
+                    <li>Search products by category and budget</li>
+                    <li>Compare prices across platforms</li>
+                    <li>Compare two products</li>
+                    <li>Analyze product reviews</li>
+                    <li>Get personalized recommendations</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="messageInput" placeholder="Ask me anything about shopping..." />
+            <button id="sendButton">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const sessionBadge = document.getElementById('sessionBadge');
+        const sessionStatus = document.getElementById('sessionStatus');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let sessionId = null;
+        let messageCount = 0;
+        let firstMessage = true;
+
+        function updateSessionUI() {
+            if (sessionId && messageCount > 0) {
+                sessionBadge.classList.add('active');
+                sessionStatus.textContent = `${messageCount} messages`;
+                clearBtn.style.display = 'flex';
+            } else {
+                sessionBadge.classList.remove('active');
+                sessionStatus.textContent = 'New Chat';
+                clearBtn.style.display = 'none';
+            }
+        }
+
+        async function clearSession() {
+            if (!sessionId) return;
+
+            try {
+                const response = await fetch('/api/clear-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: sessionId })
+                });
+
+                if (response.ok) {
+                    const messages = chatContainer.querySelectorAll('.message');
+                    messages.forEach(msg => msg.remove());
+
+                    const welcome = document.createElement('div');
+                    welcome.className = 'welcome-message';
+                    welcome.innerHTML = `
+                        <h2>Hi! I'm your shopping assistant</h2>
+                        <p>I can help you with:</p>
+                        <ul>
+                            <li>Search products by category and budget</li>
+                            <li>Compare prices across platforms</li>
+                            <li>Compare two products</li>
+                            <li>Analyze product reviews</li>
+                            <li>Get personalized recommendations</li>
+                        </ul>
+                    `;
+                    chatContainer.appendChild(welcome);
+
+                    messageCount = 0;
+                    firstMessage = true;
+                    updateSessionUI();
+                }
+            } catch (error) {
+                console.error('Failed to clear session:', error);
+            }
+        }
+
+        function addMessage(content, isUser) {
+            if (firstMessage && !isUser) {
+                const welcome = chatContainer.querySelector('.welcome-message');
+                if (welcome) welcome.remove();
+                firstMessage = false;
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            messageDiv.innerHTML = content;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            if (isUser) {
+                messageCount++;
+                updateSessionUI();
+            }
+        }
+
+        function showTyping() {
+            const typing = document.createElement('div');
+            typing.className = 'typing-indicator';
+            typing.id = 'typingIndicator';
+            typing.innerHTML = '<span></span><span></span><span></span>';
+            chatContainer.appendChild(typing);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typingIndicator');
+            if (typing) typing.remove();
+        }
+
+        function formatMessage(text) {
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            text = text.replace(/`(.*?)`/g, '<code>$1</code>');
+            text = text.replace(/\n/g, '<br>');
+            return text;
+        }
+
+        function createToolsSection(tools) {
+            const toolCount = tools.length;
+            const toolId = 'tools-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+
+            let html = `<button class="tools-toggle" onclick="toggleTools('${toolId}')">`;
+            html += `<span>🔧 查看工具调用 (${toolCount})</span>`;
+            html += `<span class="icon">▼</span>`;
+            html += `</button>`;
+
+            html += `<div class="tools-panel" id="${toolId}">`;
+            html += `<div class="tools-info">`;
+            html += `<div class="tool-count">使用了 ${toolCount} 个工具:</div>`;
+            html += `<ul>`;
+
+            tools.forEach((tool, index) => {
+                html += `<li>`;
+                html += `<span class="tool-name">${index + 1}. ${tool.tool}</span>`;
+                html += `<span class="tool-args"> - ${JSON.stringify(tool.args)}</span>`;
+                html += `</li>`;
+            });
+
+            html += `</ul></div></div>`;
+
+            return html;
+        }
+
+        function toggleTools(toolId) {
+            const panel = document.getElementById(toolId);
+            const button = panel.previousElementSibling;
+
+            panel.classList.toggle('expanded');
+            button.classList.toggle('expanded');
+
+            const isExpanded = panel.classList.contains('expanded');
+            const textSpan = button.querySelector('span:first-child');
+            textSpan.textContent = isExpanded ? '🔧 收起工具调用' : `🔧 查看工具调用 (${panel.querySelector('ul').children.length})`;
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            messageInput.value = '';
+
+            messageInput.disabled = true;
+            sendButton.disabled = true;
+
+            showTyping();
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        session_id: sessionId
+                    })
+                });
+
+                const data = await response.json();
+
+                hideTyping();
+
+                if (data.error) {
+                    addMessage(`Error: ${data.error}`, false);
+                } else {
+                    if (data.session_id) {
+                        sessionId = data.session_id;
+                    }
+
+                    let content = formatMessage(data.answer);
+
+                    if (data.tools && data.tools.length > 0) {
+                        content += createToolsSection(data.tools);
+                    }
+
+                    addMessage(content, false);
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage(`Error: ${error.message}`, false);
+            }
+
+            messageInput.disabled = false;
+            sendButton.disabled = false;
+            messageInput.focus();
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# AI Shopping Assistant Requirements
+
+# OpenAI API for LLM and function calling
+openai>=1.0.0
+
+# Real web scraping dependencies
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+markdownify>=0.11.6
+lxml>=4.9.0
+
+# For rendering JavaScript-heavy pages (optional)
+playwright>=1.40.0
+
+# Optional: For data storage
+# sqlite3  # Built-in with Python
+# pandas>=2.0.0

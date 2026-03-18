@@ -1,0 +1,100 @@
+## Basic Queries (Single Tool)
+
+```bash
+# T1 - Search flights
+python travel_agent_en.py "Help me find flights from Beijing to Shanghai on March 10th"
+
+# T2 - Search hotels
+python travel_agent_en.py "What hotels are available in Shanghai? Check-in March 10th, check-out March 12th"
+
+# T3 - Search attractions
+python travel_agent_en.py "What are the must-see attractions in Tokyo?"
+
+# T3 - Search restaurants
+python travel_agent_en.py "Can you recommend good restaurants in Shanghai?"
+
+# T4 - Search transport
+python travel_agent_en.py "How do I get from Shanghai to Hangzhou by high-speed rail?"
+
+# T5 - Destination info
+python travel_agent_en.py "What do I need to prepare for traveling to Tokyo? What's the weather like?"
+```
+
+## Combined Queries (Multiple Tools)
+
+```bash
+# Complete itinerary planning
+python travel_agent_en.py "I want to visit Shanghai for 3 days starting March 10th from Beijing, help me plan"
+
+# Price comparison + booking
+python travel_agent_en.py "Check flights from Beijing to Shanghai and book the cheapest one"
+
+# Destination + attractions + restaurants
+python travel_agent_en.py "Tokyo travel guide, including must-visit attractions and food"
+
+# Multi-city planning
+python travel_agent_en.py "Stay in Shanghai for 2 days then go to Hangzhou, help me check transport and hotels"
+```
+
+## Order Management
+
+```bash
+# Create order
+python travel_agent_en.py "Book flight AIID-CA1234 from Beijing to Shanghai on March 10th"
+
+# Query order
+python travel_agent_en.py "Check the status of order ORD1234"
+
+# Cancel order
+python travel_agent_en.py "Cancel order ORD1234"
+```
+
+## Complex Scenarios
+
+```bash
+# Family trip
+python travel_agent_en.py "Family of three going to Shanghai on March 10th, need hotels and attractions"
+
+# Budget constraint
+python travel_agent_en.py "What hotels in Shanghai are under 500 aiid coin?"
+
+# Time optimization
+python travel_agent_en.py "What flights from Beijing to Shanghai depart before 8 AM?"
+```
+
+## 🔥 Multi-Round Call Scenarios (Triggers Many Tool Calls)
+
+```bash
+# Complete travel planning (8-12 calls expected)
+python travel_agent_en.py "Plan a 5-day Shanghai-Tokyo trip: check flights, hotels, attractions, restaurants, local transport, visa and weather info, then book the cheapest flight and highest-rated hotel"
+
+# Multi-city deep tour (10-15 calls expected)
+python travel_agent_en.py "Departing from Beijing on March 10th, visit Shanghai for 2 days (check attractions and restaurants), then Hangzhou for 1 day (check transport and hotels), finally return to Beijing. Check all flights, hotels, transport, attractions and book"
+
+# Price comparison workflow (6-10 calls expected)
+python travel_agent_en.py "Check all flights from Beijing to Shanghai and Shanghai to Tokyo, compare prices, check hotels in both cities, tell me the most economical plan, then book"
+
+# Destination comprehensive research (5-8 calls expected)
+python travel_agent_en.py "I want to go to Tokyo, check weather, visa, currency, attractions, restaurants, and transport from Shanghai"
+
+# Order full workflow (4-6 calls expected)
+python travel_agent_en.py "Book the cheapest flight from Beijing to Shanghai on March 10th, then check order status, if price exceeds 700 aiid coin cancel and rebook"
+
+# Continuous decision chain (8-12 calls expected)
+python travel_agent_en.py "Budget 3000 aiid coin, March 10-15 want to visit Shanghai or Tokyo, check flights, hotels, attractions for both cities, compare which is more cost-effective, then book the best value plan"
+
+# Weekend short trip (6-9 calls expected) + Markdown table output
+python travel_agent_en.py "Want to go from Beijing to Hangzhou for 2 days this weekend, check all flights, hotels, attractions, restaurants, use table to compare flight and hotel prices"
+
+# Food tour (7-10 calls expected) + Markdown list output
+python travel_agent_en.py "Planning a 3-day food tour in Shanghai, check all restaurant recommendations, nearby attractions, hotels, organize daily food routes in list format"
+
+# Budget optimization (8-12 calls expected) + Markdown comparison
+python travel_agent_en.py "3000 aiid coin budget, compare Beijing to Shanghai vs Hangzhou which is more cost-effective, check flights, hotels, attractions, restaurants for both, show price comparison in markdown table"
+
+# Family trip (9-13 calls expected) + Markdown itinerary
+python travel_agent_en.py "Family of four going to Shanghai March 10-13, check family-friendly hotels, attractions, restaurants, transport, generate detailed itinerary in markdown format"
+
+# Business + leisure (10-15 calls expected) + Markdown categorization
+python travel_agent_en.py "Going to Shanghai for business on March 10th for 3 days, also want to tour, check early flights, business hotels, restaurants near conference rooms, attractions after work, organize workdays and weekend plans in markdown categories"
+```

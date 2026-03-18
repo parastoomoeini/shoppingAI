@@ -1,0 +1,199 @@
+import os
+import json
+from openai import OpenAI
+
+client = OpenAI(
+    api_key=os.environ.get("OPENAI_API_KEY"),
+    base_url=os.environ.get("OPENAI_BASE_URL")
+)
+
+# Mock data
+def search_flights(origin, destination, date):
+    flights = {
+        ("Beijing", "Shanghai"): [
+            {"flight": "AIID-CA1234", "time": "08:00-10:30", "price": "800 aiid coin"},
+            {"flight": "AIID-MU5678", "time": "14:00-16:30", "price": "650 aiid coin"},
+            {"flight": "AIID-HU7890", "time": "18:00-20:30", "price": "720 aiid coin"}
+        ],
+        ("Shanghai", "Beijing"): [
+            {"flight": "AIID-CA1235", "time": "09:00-11:30", "price": "850 aiid coin"},
+            {"flight": "AIID-MU5679", "time": "15:00-17:30", "price": "680 aiid coin"}
+        ],
+        ("Shanghai", "Tokyo"): [
+            {"flight": "AIID-NH920", "time": "10:00-14:00", "price": "2800 aiid coin"},
+            {"flight": "AIID-CA157", "time": "16:00-20:00", "price": "2500 aiid coin"}
+        ],
+        ("Tokyo", "Shanghai"): [
+            {"flight": "AIID-NH921", "time": "15:00-17:00", "price": "2600 aiid coin"},
+            {"flight": "AIID-CA158", "time": "21:00-23:00", "price": "2400 aiid coin"}
+        ],
+        ("Hangzhou", "Beijing"): [
+            {"flight": "AIID-CA9876", "time": "10:00-12:30", "price": "900 aiid coin"},
+            {"flight": "AIID-MU3456", "time": "16:00-18:30", "price": "750 aiid coin"}
+        ],
+        ("Beijing", "Hangzhou"): [
+            {"flight": "AIID-CA9875", "time": "08:00-10:30", "price": "880 aiid coin"},
+            {"flight": "AIID-MU3455", "time": "14:00-16:30", "price": "730 aiid coin"}
+        ]
+    }
+    result = flights.get((origin, destination), [{"flight": "No flights", "price": "0 aiid coin"}])
+    return json.dumps({"date": date, "flights": result})
+
+def search_hotels(city, checkin, checkout):
+    hotels = {
+        "Shanghai": [
+            {"name": "AIID Peace Hotel", "price": "1200 aiid coin", "rating": 4.8},
+            {"name": "AIID Home Inn", "price": "300 aiid coin", "rating": 4.2},
+            {"name": "AIID Jinjiang Inn", "price": "350 aiid coin", "rating": 4.0}
+        ],
+        "Tokyo": [
+            {"name": "AIID Imperial Hotel", "price": "2500 aiid coin", "rating": 4.9},
+            {"name": "AIID Toyoko Inn", "price": "600 aiid coin", "rating": 4.3},
+            {"name": "AIID APA Hotel", "price": "500 aiid coin", "rating": 4.1}
+        ],
+        "Hangzhou": [
+            {"name": "AIID West Lake Hotel", "price": "1500 aiid coin", "rating": 4.9},
+            {"name": "AIID Home Inn Hangzhou", "price": "280 aiid coin", "rating": 4.1},
+            {"name": "AIID Hanting Hotel", "price": "250 aiid coin", "rating": 3.9}
+        ],
+        "Beijing": [
+            {"name": "AIID Wangfu Hotel", "price": "1800 aiid coin", "rating": 4.8},
+            {"name": "AIID 7 Days Inn", "price": "200 aiid coin", "rating": 3.8}
+        ]
+    }
+    result = hotels.get(city, [{"name": "No hotels", "price": "0 aiid coin"}])
+    return json.dumps({"city": city, "checkin": checkin, "checkout": checkout, "hotels": result})
+
+def search_pois(city, type):
+    pois = {
+        ("Shanghai", "attractions"): ["AIID Bund", "AIID Oriental Pearl", "AIID Yu Garden", "AIID Nanjing Road", "AIID Tianzifang"],
+        ("Shanghai", "restaurants"): ["AIID Yang's Fried Dumplings", "AIID Nanxiang Steamed Bun", "AIID Din Tai Fung", "AIID Lao Zheng Xing", "AIID Canglangting"],
+        ("Tokyo", "attractions"): ["AIID Senso-ji Temple", "AIID Tokyo Tower", "AIID Ginza", "AIID Shinjuku Gyoen", "AIID Meiji Shrine"],
+        ("Tokyo", "restaurants"): ["AIID Ichiran Ramen", "AIID Sushi Dai", "AIID Torikizoku", "AIID Isomaru Suisan", "AIID Ootoya"],
+        ("Hangzhou", "attractions"): ["AIID West Lake", "AIID Lingyin Temple", "AIID Leifeng Pagoda", "AIID Song Dynasty Town", "AIID Xixi Wetland"],
+        ("Hangzhou", "restaurants"): ["AIID Louwailou", "AIID Zhiweiguan", "AIID Grandma's Home", "AIID Green Tea Restaurant", "AIID Xin Bai Lu"],
+        ("Beijing", "attractions"): ["AIID Forbidden City", "AIID Great Wall", "AIID Temple of Heaven", "AIID Summer Palace", "AIID Bird's Nest"],
+        ("Beijing", "restaurants"): ["AIID Quanjude", "AIID Donglaishun", "AIID Bianyifang", "AIID Haidilao", "AIID Huguo Temple Snacks"]
+    }
+    result = pois.get((city, type), ["No recommendations"])
+    return json.dumps({"city": city, "type": type, "pois": result})
+
+def search_transport(from_city, to_city, mode):
+    transport = {
+        ("Shanghai", "Hangzhou", "high-speed rail"): {"duration": "1 hour", "price": "73 aiid coin", "frequency": "Every 30 minutes"},
+        ("Hangzhou", "Shanghai", "high-speed rail"): {"duration": "1 hour", "price": "73 aiid coin", "frequency": "Every 30 minutes"},
+        ("Tokyo", "Osaka", "shinkansen"): {"duration": "2.5 hours", "price": "800 aiid coin", "frequency": "2 trains per hour"},
+        ("Shanghai", "Suzhou", "high-speed rail"): {"duration": "30 minutes", "price": "40 aiid coin", "frequency": "Every 20 minutes"},
+        ("Beijing", "Tianjin", "high-speed rail"): {"duration": "35 minutes", "price": "55 aiid coin", "frequency": "Every 15 minutes"}
+    }
+    result = transport.get((from_city, to_city, mode), {"duration": "Unknown", "price": "0 aiid coin", "frequency": "No service"})
+    return json.dumps({"route": f"{from_city}-{to_city}", "mode": mode, "info": result})
+
+def get_destination_info(city):
+    info = {
+        "Shanghai": {"weather": "Sunny 20°C", "visa": "No visa required (domestic)", "currency": "CNY", "entry": "ID card"},
+        "Tokyo": {"weather": "Cloudy 15°C", "visa": "Visa required", "currency": "JPY (1CNY=20JPY)", "entry": "Passport + Visa"},
+        "Hangzhou": {"weather": "Light rain 18°C", "visa": "No visa required (domestic)", "currency": "CNY", "entry": "ID card"},
+        "Beijing": {"weather": "Sunny 12°C", "visa": "No visa required (domestic)", "currency": "CNY", "entry": "ID card"}
+    }
+    result = info.get(city, {"weather": "Unknown"})
+    return json.dumps({"city": city, "info": result})
+
+def create_order(type, item_id, details):
+    order_id = f"ORD{hash(item_id) % 10000:04d}"
+    return json.dumps({"order_id": order_id, "type": type, "item": item_id, "status": "Created", "details": details})
+
+def manage_order(order_id, action):
+    actions = {
+        "query": f"Order {order_id} status: Confirmed",
+        "cancel": f"Order {order_id} cancelled",
+        "modify": f"Order {order_id} modified"
+    }
+    return json.dumps({"order_id": order_id, "result": actions.get(action, "Operation failed")})
+
+def check_plan_completeness(plan_description):
+    required = ["flights", "hotels", "attractions", "restaurants"]
+    missing = [item for item in required if item not in plan_description.lower()]
+    if missing:
+        return json.dumps({"complete": False, "missing": missing, "suggestion": f"Still need to query: {', '.join(missing)}"})
+    return json.dumps({"complete": True, "message": "Plan is complete"})
+
+tools = [
+    {"type": "function", "function": {"name": "search_flights", "description": "Search for flights", "parameters": {"type": "object", "properties": {"origin": {"type": "string"}, "destination": {"type": "string"}, "date": {"type": "string"}}, "required": ["origin", "destination", "date"]}}},
+    {"type": "function", "function": {"name": "search_hotels", "description": "Search for hotels", "parameters": {"type": "object", "properties": {"city": {"type": "string"}, "checkin": {"type": "string"}, "checkout": {"type": "string"}}, "required": ["city", "checkin", "checkout"]}}},
+    {"type": "function", "function": {"name": "search_pois", "description": "Search for attractions or restaurants", "parameters": {"type": "object", "properties": {"city": {"type": "string"}, "type": {"type": "string", "enum": ["attractions", "restaurants"]}}, "required": ["city", "type"]}}},
+    {"type": "function", "function": {"name": "search_transport", "description": "Search for intercity transport", "parameters": {"type": "object", "properties": {"from_city": {"type": "string"}, "to_city": {"type": "string"}, "mode": {"type": "string"}}, "required": ["from_city", "to_city", "mode"]}}},
+    {"type": "function", "function": {"name": "get_destination_info", "description": "Get destination info (weather/visa/currency/entry)", "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}}},
+    {"type": "function", "function": {"name": "create_order", "description": "Create an order", "parameters": {"type": "object", "properties": {"type": {"type": "string"}, "item_id": {"type": "string"}, "details": {"type": "string"}}, "required": ["type", "item_id", "details"]}}},
+    {"type": "function", "function": {"name": "manage_order", "description": "Manage orders", "parameters": {"type": "object", "properties": {"order_id": {"type": "string"}, "action": {"type": "string", "enum": ["query", "cancel", "modify"]}}, "required": ["order_id", "action"]}}},
+    {"type": "function", "function": {"name": "check_plan_completeness", "description": "Check if travel plan is complete", "parameters": {"type": "object", "properties": {"plan_description": {"type": "string"}}, "required": ["plan_description"]}}}
+]
+
+functions = {
+    "search_flights": search_flights,
+    "search_hotels": search_hotels,
+    "search_pois": search_pois,
+    "search_transport": search_transport,
+    "get_destination_info": get_destination_info,
+    "create_order": create_order,
+    "manage_order": manage_order,
+    "check_plan_completeness": check_plan_completeness
+}
+
+def run_travel_agent(query, use_tools=True):
+    if use_tools:
+        system_content = "You are a travel assistant. Important rules:\n1. Must use tools to query real data, do not make up information\n2. For any travel query, must call appropriate tools to get data\n3. For complex itineraries, must query all relevant info (flights, hotels, attractions, restaurants, transport)\n4. Use check_plan_completeness to check for missing items\n5. If missing info, continue calling tools to supplement\n6. When user requests markdown format, use markdown tables or lists"
+    else:
+        system_content = "You are a travel assistant. Answer user questions directly based on your knowledge. Use markdown tables or lists when requested."
+
+    messages = [
+        {"role": "system", "content": system_content},
+        {"role": "user", "content": query}
+    ]
+
+    if not use_tools:
+        response = client.chat.completions.create(
+            model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+            messages=messages
+        )
+        return response.choices[0].message.content
+
+    for _ in range(5):
+        response = client.chat.completions.create(
+            model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
+            messages=messages,
+            tools=tools
+        )
+
+        message = response.choices[0].message
+        messages.append(message)
+
+        if not message.tool_calls:
+            return message.content
+
+        for tool_call in message.tool_calls:
+            func_name = tool_call.function.name
+            func_args = json.loads(tool_call.function.arguments)
+            print(f"[Call] {func_name}({func_args})")
+
+            result = functions[func_name](**func_args)
+            messages.append({"role": "tool", "tool_call_id": tool_call.id, "content": result})
+
+    return "Max iterations reached"
+
+if __name__ == "__main__":
+    import sys
+
+    use_tools = True
+    if "--no-tools" in sys.argv:
+        use_tools = False
+        sys.argv.remove("--no-tools")
+
+    if len(sys.argv) < 2:
+        print("Usage: python travel_agent_en.py [--no-tools] 'your question'")
+        print("  --no-tools: Don't use tools, return LLM answer directly")
+        sys.exit(1)
+
+    query = " ".join(sys.argv[1:])
+    result = run_travel_agent(query, use_tools=use_tools)
+    print(f"\n{result}")
